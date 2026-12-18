@@ -2,7 +2,6 @@ package net.methadrenaline.smpcreative.mavelocore;
 
 import com.google.inject.Inject;
 import com.velocitypowered.api.command.CommandManager;
-import com.velocitypowered.api.event.PostOrder;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.connection.PluginMessageEvent;
@@ -35,6 +34,9 @@ import org.slf4j.Logger;
         authors = {"METHADRENALINE"}
 )
 public final class MAVeloCorePlugin {
+    private static final short FIRST = 32766;
+    private static final short LAST = -32767;
+
     public static final MinecraftChannelIdentifier MACORE_CHANNEL = MinecraftChannelIdentifier.from("ma:core");
 
     private final ProxyServer server;
@@ -53,7 +55,7 @@ public final class MAVeloCorePlugin {
                 logger.warn("Public announcement listener failed", exception));
     }
 
-    @Subscribe(order = PostOrder.LAST)
+    @Subscribe(priority = LAST)
     public void onProxyInitialize(ProxyInitializeEvent event) {
         languageStore.loadIfChanged();
         server.getChannelRegistrar().register(MACORE_CHANNEL);
@@ -71,12 +73,12 @@ public final class MAVeloCorePlugin {
         return publicAnnouncements.subscribe(language, listener);
     }
 
-    @Subscribe(order = PostOrder.FIRST)
+    @Subscribe(priority = FIRST)
     public void onPluginMessage(PluginMessageEvent event) {
         globalChatListener.handle(event);
     }
 
-    @Subscribe(order = PostOrder.LAST)
+    @Subscribe(priority = LAST)
     public void onPostLogin(PostLoginEvent event) {
         UUID joinedId = event.getPlayer().getUniqueId();
         String username = event.getPlayer().getUsername();
@@ -87,7 +89,7 @@ public final class MAVeloCorePlugin {
                 .schedule();
     }
 
-    @Subscribe(order = PostOrder.FIRST)
+    @Subscribe(priority = FIRST)
     public void onDisconnect(DisconnectEvent event) {
         if (event.getLoginStatus() != DisconnectEvent.LoginStatus.SUCCESSFUL_LOGIN) {
             return;
